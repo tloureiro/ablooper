@@ -1,5 +1,13 @@
 # Session handoff — 2026-10-18
 
+## Dependency simplification — 2026-12-15
+
+The latest local changes reduce the npm lockfile from 85 packages to four. Playwright and axe-core are the only direct dependencies and are used for browser testing. Node syntax checks replace ESLint, and the accessibility suite calls axe-core directly. `npm start`, `npm run check:syntax`, and the unit and HTTP tests work before installation. `.npmrc` disables install lifecycle scripts. The CI unit and audit jobs work from a clean checkout and browser jobs install with `npm ci`. The required GitHub check remains **CI**.
+
+Verified in the official Playwright Linux image with Colima. All 45 unit and HTTP tests and 188 browser checks passed, coverage gates passed, and npm audit reported zero vulnerabilities. On macOS, Chromium and both WebKit projects passed while Firefox still hit the profile-folder launch issue. The Linux report is under `test-results/docker/playwright-report/`.
+
+The sections below record the October release and GitHub setup. See [TESTING.md](TESTING.md) for current commands.
+
 ## Current state
 
 The user's original request was to modernize the project, resolve recurring Dependabot warnings, and clean it up. Subsequent requests refined the styling, added sharing, expanded tests, and completed GitHub hygiene/versioning/CI/Dependabot configuration.

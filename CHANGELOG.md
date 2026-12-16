@@ -2,6 +2,11 @@
 
 Versions use semantic versioning. The original `1.0` Git tag is retained; new tags use `vMAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+- Reduced the development dependency tree from 85 locked packages to four. Node checks JavaScript syntax, and browser tests use Playwright and axe-core directly.
+- Disabled npm install hooks and limited CI dependency installation to browser test jobs.
+
 ## [1.1.0] - 2026-10-18
 
 ### Added

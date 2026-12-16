@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   unit:
-    name: Lint and unit/integration tests
+    name: Syntax and unit/integration tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -29,9 +29,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
+      - run: npm run check:syntax
       - run: npm run test:coverage
 
   audit:
@@ -45,8 +43,6 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
       - run: npm audit --audit-level=low
 
   browsers:
@@ -73,8 +69,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps "$BROWSER"
+      - run: npm ci --no-audit
+      - run: npm exec --no -- playwright install --with-deps "$BROWSER"
         env:
           BROWSER: ${{ matrix.browser }}
       - run: npm run test:browser -- --project="$PROJECT"

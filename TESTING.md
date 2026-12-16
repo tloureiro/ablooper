@@ -4,11 +4,13 @@ Use Node.js 24 or newer. Install dependencies and browser binaries:
 
 ```sh
 npm ci
-npx playwright install chromium firefox webkit
+npm exec --no -- playwright install chromium firefox webkit
 npm run check
 ```
 
-On a fresh Linux machine, use `npx playwright install --with-deps chromium firefox webkit` to install browser system libraries too. CI does this automatically. Browser jobs use Ubuntu 24.04 to keep the Playwright dependency installation on the same supported Ubuntu release as the local Docker test image.
+On a fresh Linux machine, use `npm exec --no -- playwright install --with-deps chromium firefox webkit` to install browser system libraries too. CI does this automatically. Browser jobs use Ubuntu 24.04 to keep the Playwright dependency installation on the same supported Ubuntu release as the local Docker test image.
+
+Syntax checks, unit tests, and HTTP integration tests run on Node.js alone. Playwright and axe-core are installed from the lockfile for browser tests. The project `.npmrc` disables npm lifecycle hooks during installation. Browser installation is an explicit command that uses the installed Playwright version.
 
 ## Test layers
 
@@ -32,9 +34,10 @@ The default browser fixture intercepts YouTube's IFrame API and fails on unexpec
 
 | Command | Runs |
 | --- | --- |
-| `npm run check` | Lint, unit/HTTP coverage gates, and every default browser spec/project. |
+| `npm run check` | Syntax, unit/HTTP coverage gates, and every default browser spec/project. |
+| `npm run check:syntax` | Parse project JavaScript with Node's syntax checker. |
 | `npm test` | Unit and HTTP integration tests. |
-| `npm run test:unit` | State and parsing tests only. |
+| `npm run test:unit` | State, parsing, and GitHub automation tests. |
 | `npm run test:integration` | HTTP server and CLI tests only. |
 | `npm run test:coverage` | Unit and HTTP tests with enforced coverage thresholds. |
 | `npm run test:browser` | All browser specs in all four projects. |
@@ -61,12 +64,12 @@ Node tests print coverage for `src/state.js` and `scripts/server.js`. The gate r
 
 On some macOS 27 machines, Firefox exits before tests with `Could not find profile folder`. This matches an [upstream Playwright issue](https://github.com/microsoft/playwright/issues/42768) involving access to Firefox's shared app-data directory. The suite does not change your browser data or OS permissions to work around it.
 
-With Docker Desktop running, use `npm run test:docker` to run all engines in Linux. It downloads the official image matching the installed Playwright version, mounts project sources read-only, installs dependencies in a disposable container, and writes reports under `test-results/docker/`. This also avoids needing native browser binaries on the host. Open that report with `npx playwright show-report test-results/docker/playwright-report`.
+With a Docker daemon running, use `npm run test:docker` to run all engines in Linux. It downloads the official image matching the installed Playwright version, mounts project sources read-only, installs dependencies in a disposable container, and writes reports under `test-results/docker/`. This also avoids needing native browser binaries on the host. Open that report with `npm run test:report -- test-results/docker/playwright-report`.
 
 To run the working engines directly on macOS:
 
 ```sh
-npm run lint
+npm run check:syntax
 npm run test:coverage
 npm run test:browser -- --project=chromium --project=webkit --project=mobile
 ```
@@ -79,7 +82,7 @@ Playwright writes an HTML report to `playwright-report/` and diagnostics to `tes
 
 ```sh
 npm run test:report
-npx playwright show-trace test-results/<failed-test>/trace.zip
+npm exec --no -- playwright show-trace test-results/<failed-test>/trace.zip
 ```
 
 Live smoke writes diagnostics to `test-results/live/` and a separate report to `playwright-report/live/`. To select a different embeddable video:
@@ -88,7 +91,7 @@ Live smoke writes diagnostics to `test-results/live/` and a separate report to `
 YOUTUBE_TEST_VIDEO_ID=M7lc1UVf-VE npm run test:live
 ```
 
-GitHub Actions installs all three browser engines, runs lint, coverage gates, browser tests, and the dependency audit. Reports and diagnostics are uploaded even when tests fail, with seven-day retention. Live YouTube smoke is excluded from CI so a third-party outage or network policy cannot block a local app change.
+GitHub Actions runs syntax and coverage checks, audits the lockfile, and installs dependencies and browser engines in the browser jobs. Reports and diagnostics are uploaded even when tests fail, with seven-day retention. Live YouTube smoke is excluded from CI so a third-party outage or network policy cannot block a local app change.
 
 Browser projects run as separate matrix jobs. The final `CI` job requires every test/audit job to succeed; select that single check in branch protection. The release workflow reuses the same CI workflow before publication. See [GITHUB_SETUP.md](GITHUB_SETUP.md) for the one-time repository settings.
 
