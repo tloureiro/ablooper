@@ -12,9 +12,10 @@ Read [SESSION_HANDOFF.md](SESSION_HANDOFF.md) for the latest session state, veri
 ## Project conventions
 
 - Static HTML/CSS/native JavaScript modules, with no runtime npm dependencies and no build step. Keep GitHub Pages subdirectory hosting and original encoded session links compatible.
-- Node.js 24+; use the committed lockfile and `npm ci`.
+- Node.js 24+. Use `npm ci` with the committed lockfile for Playwright and axe-core browser tests. The local server, syntax checks, and unit/HTTP tests need only Node.
+- Prefer Node's standard library for tooling and review the full lockfile change when adding an npm package.
 - `npm start` serves the app at `http://127.0.0.1:3000`.
-- `npm run check` runs lint, unit/HTTP coverage gates, and four browser projects. On this macOS 27 machine Firefox has an upstream launch/privacy issue: use `npm run test:docker` with Docker Desktop running for the full suite.
+- `npm run check` runs syntax checks, unit/HTTP coverage gates, and four browser projects. If Firefox hits the macOS 27 launch issue, use `npm run test:docker` with a running Docker daemon for the full suite.
 - Normal browser tests simulate the YouTube boundary and fail on unexpected external requests. `npm run test:live` separately contacts YouTube.
 - Default branch is **master**, protected by required check **CI**; use PRs and squash merges. Do not push directly or bypass protection.
 - Releases use `vMAJOR.MINOR.PATCH`, matching package and lockfile versions and a changelog section. Use the Release workflow after the release-preparation PR merges. Do not move published tags.

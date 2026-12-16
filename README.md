@@ -9,7 +9,6 @@ Loop sections of a YouTube video. Name your loops, capture start and end points 
 Use Node.js 24 or newer (`nvm use` selects the project's version).
 
 ```sh
-npm ci
 npm start
 ```
 
@@ -29,16 +28,17 @@ The editor works before connecting to YouTube. Video playback needs internet acc
 ## Check changes
 
 ```sh
-npx playwright install chromium firefox webkit # once, to install the test browsers
-npm run check                                 # lint, coverage gates, all browser projects
-npm audit                                     # includes development dependencies
+npm ci
+npm exec --no -- playwright install chromium firefox webkit
+npm run check
+npm audit
 ```
 
-`npm test` runs unit and HTTP integration tests with Node's built-in test runner. `npm run test:browser` runs browser integration, end-to-end, accessibility, and responsive layout tests in Chromium, Firefox, WebKit, and mobile WebKit. The default suite simulates YouTube and OS sharing APIs and blocks unexpected external requests. `npm run test:live` separately checks the real YouTube connection.
+`npm test` runs unit and HTTP integration tests with Node's built-in test runner. `npm run check` also checks JavaScript syntax and runs the coverage gates and browser suite. Playwright and axe-core are the only direct development dependencies, used for browser and accessibility testing. The default suite simulates YouTube and OS sharing APIs and blocks unexpected external requests. `npm run test:live` separately checks the real YouTube connection.
 
 See [TESTING.md](TESTING.md) for individual commands, coverage scope, debugging, reports, and remaining manual checks. Loop timing uses a 100 ms poll and YouTube's seek API, so it is not sample-accurate.
 
-If Firefox cannot launch on macOS 27, `npm run test:docker` runs the full suite in Linux with Docker Desktop; see the troubleshooting section in the testing guide.
+If Firefox cannot launch on macOS 27, `npm run test:docker` runs the full suite in Linux with a Docker daemon. See the troubleshooting section in the testing guide.
 
 GitHub Actions runs the checks and audit for pushes, pull requests, and weekly. It retains browser reports and failure diagnostics for seven days. Dependabot groups npm tooling and GitHub Actions updates into weekly PRs, with a separate group for security fixes. Dependency alerts remain enabled; new advisories may still require updates.
 

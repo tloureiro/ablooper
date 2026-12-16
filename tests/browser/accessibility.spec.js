@@ -1,9 +1,14 @@
-import AxeBuilder from '@axe-core/playwright';
+import { createRequire } from 'node:module';
 import { test, expect } from './helpers/fixtures.js';
 import { loadVideo } from './helpers/youtube.js';
 
+const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
 async function audit(page, testInfo) {
-  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  // The YouTube fixture uses a same-origin srcdoc iframe, which axe scans too.
+  await Promise.all(page.frames().map((frame) => frame.addScriptTag({ path: axePath })));
+  const result = await page.evaluate((runOnly) => window.axe.run({ runOnly }), tags);
   await testInfo.attach('accessibility-results', { body: JSON.stringify(result, null, 2), contentType: 'application/json' });
   expect(result.violations).toEqual([]);
 }

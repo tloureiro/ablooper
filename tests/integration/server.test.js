@@ -61,7 +61,7 @@ function rawRequest(base, path, method = 'GET') {
 test('keeps repository files, dependency files, dotfiles, and traversal targets private', async (t) => {
   const base = await startServer(t);
   for (const path of [
-    '/.git/config', '/package.json', '/package-lock.json', '/README.md', '/node_modules/eslint/package.json',
+    '/.git/config', '/.npmrc', '/package.json', '/package-lock.json', '/README.md', '/node_modules/axe-core/package.json',
     '/scripts/serve.js', '/tests/unit/state.test.js', '/missing.html', '/src/',
     '/../.git/config', '/%2e%2e/.git/config', '/src/../../package.json', '/..%2fpackage.json',
     '//ignored/index.html', '/%00', '/%ZZ', '*', 'http://example.com/index.html',

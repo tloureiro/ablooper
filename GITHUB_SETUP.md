@@ -8,7 +8,7 @@ Commit and push this workspace to `master` using your normal Git client (GitHub 
 
 Open [Actions → CI](https://github.com/tloureiro/ablooper/actions/workflows/ci.yml) and wait for the run to pass. You can also select **Run workflow** on `master`. This makes the final **CI** check available in the branch-protection selector.
 
-CI runs lint and unit/HTTP tests with coverage gates, a dependency audit, and four browser projects in parallel. Its final check is named **CI** and fails if any underlying job fails, is canceled, or is skipped. PR updates cancel obsolete CI runs. Reports and failure diagnostics are retained for seven days.
+CI runs syntax and unit/HTTP tests with coverage gates, a lockfile audit, and four browser projects in parallel. Its final check is named **CI** and fails if any underlying job fails, is canceled, or is skipped. PR updates cancel obsolete CI runs. Reports and failure diagnostics are retained for seven days.
 
 ## 2. Protect master
 

@@ -13,7 +13,7 @@ const runner = `
 set -eu
 mkdir -p /tmp/ablooper
 cp -R /work/src /work/scripts /work/tests /tmp/ablooper/
-cp /work/package.json /work/package-lock.json /work/index.html /work/styles.css /work/eslint.config.js /work/playwright.config.js /work/playwright.live.config.js /tmp/ablooper/
+cp /work/.npmrc /work/package.json /work/package-lock.json /work/index.html /work/styles.css /work/playwright.config.js /work/playwright.live.config.js /tmp/ablooper/
 cd /tmp/ablooper
 npm ci
 set +e
